@@ -66,7 +66,7 @@ public:
 
     ~AlignedCloud() override = default;
 
-    void Draw() const override { cloud.Draw(); }
+    void Draw(Painter &p) const override { cloud.Draw(p); }
 
     AlignedCloud() = default;
 

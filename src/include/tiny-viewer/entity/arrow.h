@@ -75,7 +75,7 @@ public:
 
     ~Arrow() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Arrow() = default;
 

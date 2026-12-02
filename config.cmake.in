@@ -1,8 +1,11 @@
 include(CMakeFindDependencyMacro)
 
-find_dependency(PCL REQUIRED)
-find_dependency(Eigen3 REQUIRED)
-find_dependency(Pangolin REQUIRED)
+# the dependencies are looked up where they were found when tiny-viewer was built, then in the
+# usual places (CMAKE_PREFIX_PATH, ...)
+find_dependency(Eigen3 REQUIRED HINTS "@Eigen3_DIR@")
+find_dependency(PCL REQUIRED COMPONENTS common HINTS "@PCL_DIR@")
+find_dependency(cereal REQUIRED HINTS "@cereal_DIR@")
+find_dependency(iridescence REQUIRED HINTS "@iridescence_DIR@")
 
 # Add the targets file
 include("${CMAKE_CURRENT_LIST_DIR}/@TARGETS_EXPORT_NAME@.cmake")

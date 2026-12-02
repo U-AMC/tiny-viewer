@@ -36,6 +36,7 @@
 #define TINY_VIEWER_ENTITY_H
 
 #include "utils.h"
+#include "tiny-viewer/core/painter.h"
 
 namespace ns_viewer {
 
@@ -53,7 +54,8 @@ public:
 
     virtual ~Entity();
 
-    virtual void Draw() const = 0;
+    // records the entity's geometry (replaces the former immediate-mode 'Draw()')
+    virtual void Draw(Painter &painter) const = 0;
 
     static Colour GetUniqueColour();
 

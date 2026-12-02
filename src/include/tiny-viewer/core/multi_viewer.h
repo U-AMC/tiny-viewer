@@ -32,16 +32,17 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
+
 #ifndef TINY_VIEWER_MULTI_VIEWER_H
 #define TINY_VIEWER_MULTI_VIEWER_H
 
+#include "atomic"
 #include "iostream"
+#include "map"
 #include "memory"
 #include "mutex"
-#include "pangolin/gl/opengl_render_state.h"
 #include "thread"
 #include "tiny-viewer/core/viewer_configor.h"
-#include <pangolin/geometry/glgeometry.h>
 
 namespace ns_viewer {
 
@@ -53,6 +54,18 @@ template <class ScalarType>
 struct Pose;
 using Posef = Pose<float>;
 
+namespace detail {
+class ViewerCore;
+}
+
+/**
+ * A window with several named views ('sub windows'), rendered with Iridescence. The window is owned
+ * by the thread that calls 'Run*' (the GUI thread); every other method is thread safe. Entities are
+ * recorded on the calling thread and handed to the GUI thread through 'guik::LightViewer::invoke'.
+ *
+ * Lifetime is as before: 'RunInSingleThread' returns when the window is closed, and the destructor of
+ * a viewer started with 'RunInMultiThread' waits until the window is closed.
+ */
 class MultiViewer {
 public:
     using Ptr = std::shared_ptr<MultiViewer>;
@@ -65,13 +78,14 @@ public:
     static std::mutex MUTEX;
 
 protected:
-    // sub window name, entities
     std::unordered_map<std::string, std::unordered_map<std::size_t, EntityPtr>> _entities;
-    std::unordered_map<std::string, pangolin::OpenGlRenderState> _camView;
-    bool _isActive;
-
-    std::unordered_map<std::string, std::unordered_map<std::size_t, pangolin::Geometry>>
-        _geometries;
+    // camera of each view; refreshed from the live cameras when saving
+    mutable std::unordered_map<std::string, CamView> _camView;
+    std::atomic<bool> _isActive;
+    std::atomic<bool> _runFinished;
+    // view -> (model id -> file)
+    std::unordered_map<std::string, std::map<std::size_t, std::string>> _objEntities;
+    std::shared_ptr<detail::ViewerCore> _core;
 
 public:
     explicit MultiViewer(MultiViewerConfigor configor);
@@ -82,20 +96,20 @@ public:
 
     static Ptr Create(const std::string &configPath);
 
-    // used for load viewer from file
-    explicit MultiViewer(char)
-        : _configor({}),
-          _thread(nullptr),
-          _isActive(false) {}
+    // for 'Load': an empty viewer whose members are deserialized afterwards
+    explicit MultiViewer(char);
 
     virtual ~MultiViewer();
 
+    // runs the window in this thread, returns when it is closed
     void RunInSingleThread();
 
+    // runs the window in a new thread (joined by the destructor)
     void RunInMultiThread();
 
     std::size_t AddEntity(const EntityPtr &entity, const std::string &subWinName);
 
+    // adds a mesh model ('.obj', e.g. iKalibr's 'model/ikalibr.obj'), returns its id
     std::size_t AddObjEntity(const std::string &filename, const std::string &subWinName);
 
     void RemoveObjEntity(std::size_t id, const std::string &subWinName);
@@ -111,11 +125,16 @@ public:
 
     bool RemoveEntity();
 
-    void SetCamView(const pangolin::OpenGlRenderState &camView, const std::string &subWinName);
+    // projection and model view (replaces the former 'pangolin::OpenGlRenderState' overload)
+    void SetCamView(const CamView &camView, const std::string &subWinName);
 
+    // reads a camera saved with [ctrl+'c'] (or a single serialized 'CamView')
     void SetCamView(const std::string &filename, const std::string &subWinName);
 
+    // camera pose (camera to world, x right, y down, z forward)
     void SetCamView(Posef T_CamToWorld, const std::string &subWinName);
+
+    [[nodiscard]] CamView GetCamView(const std::string &subWinName) const;
 
     void Save(const std::string &filename, bool binaryMode = true) const;
 
@@ -123,9 +142,19 @@ public:
 
     MultiViewerConfigor &GetConfigor();
 
-    bool IsActive() const;
+    [[nodiscard]] bool IsActive() const;
 
+    // waits until the window is up; false on timeout (> 0 ms) or if the window could not open
     bool WaitForActive(double waitTimeMs) const;
+
+    // closes the window (replacement for 'pangolin::QuitAll()' on this viewer)
+    void Quit();
+
+    // saves '<dataOutputPath>/<timestamp>_<view>.png' for every view, as [ctrl+'s'] does
+    void SaveScreenShot() const;
+
+    // saves '<prefix>_<view>.png' for every view after the next frame
+    void SaveScreenShot(const std::string &prefix) const;
 
 protected:
     void InitMultiViewer(bool initCamViewFromConfigor);
@@ -140,6 +169,8 @@ protected:
 
     void VideoRecordCallBack() const;
 
+    void SyncCamViewFromWindow() const;
+
 public:
     template <class Archive>
     void serialize(Archive &archive) {
@@ -147,6 +178,10 @@ public:
                 cereal::make_nvp("camera_view", _camView));
     }
 };
+
+// closes every open tiny-viewer window (replacement for 'pangolin::QuitAll()')
+void QuitAll();
+
 }  // namespace ns_viewer
 
 #endif  // TINY_VIEWER_MULTI_VIEWER_H

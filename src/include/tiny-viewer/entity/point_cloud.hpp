@@ -38,7 +38,6 @@
 #include "entity.h"
 #include "pcl/point_cloud.h"
 #include "pcl/point_types.h"
-#include "pangolin/gl/gl.h"
 #include "chrono"
 #include "random"
 
@@ -91,14 +90,15 @@ public:
 
     ~Cloud() override = default;
 
-    void Draw() const override {
-        glPointSize(size);
-        glColor4f(ExpandColor(color));
-        glBegin(GL_POINTS);
+    void Draw(Painter &painter) const override {
+        painter.PointSize(size);
+        painter.Color(ExpandColor(color));
+        painter.Begin(Painter::POINTS);
+        painter.Reserve(cloud->size());
         for (const auto &p : cloud->points) {
-            glVertex3f(ExpandPCLPointXYZ(p));
+            painter.Vertex(ExpandPCLPointXYZ(p));
         }
-        glEnd();
+        painter.End();
     }
 
     Cloud()
@@ -160,14 +160,15 @@ public:
 
     ~Cloud() override = default;
 
-    void Draw() const override {
-        glPointSize(size);
-        glBegin(GL_POINTS);
+    void Draw(Painter &painter) const override {
+        painter.PointSize(size);
+        painter.Begin(Painter::POINTS);
+        painter.Reserve(cloud->size());
         for (const auto &p : cloud->points) {
-            glColor4f(ExpandPCLColor(p));
-            glVertex3f(ExpandPCLPointXYZ(p));
+            painter.Color(ExpandPCLColor(p));
+            painter.Vertex(ExpandPCLPointXYZ(p));
         }
-        glEnd();
+        painter.End();
     }
 
     Cloud()
@@ -231,14 +232,15 @@ public:
 
     ~Cloud() override = default;
 
-    void Draw() const override {
-        glPointSize(size);
-        glBegin(GL_POINTS);
+    void Draw(Painter &painter) const override {
+        painter.PointSize(size);
+        painter.Begin(Painter::POINTS);
+        painter.Reserve(cloud->size());
         for (const auto &p : cloud->points) {
-            glColor4f(ExpandPCLColor(p));
-            glVertex3f(ExpandPCLPointXYZ(p));
+            painter.Color(ExpandPCLColor(p));
+            painter.Vertex(ExpandPCLPointXYZ(p));
         }
-        glEnd();
+        painter.End();
     }
 
     Cloud()
@@ -276,13 +278,18 @@ public:
         : Entity(),
           cloud(new ColorPointCloud),
           size(size) {
-        pcl::visualization::PointCloudColorHandlerGenericField<pcl::PointXYZI> colorHandler(
-            inputCloud, "intensity");
-        auto colors = colorHandler.getColor();
-        double minmax[2];
-        colors->GetRange(minmax);
-        vtkSmartPointer<vtkLookupTable> table = GetColormapLUT(mode, minmax);
-        double rgb[3];
+        // intensity range of the finite values (what the former PCL colour handler used)
+        double minmax[2] = {std::numeric_limits<double>::max(),
+                            std::numeric_limits<double>::lowest()};
+        for (const auto &p : inputCloud->points) {
+            if (std::isfinite(p.intensity)) {
+                minmax[0] = std::min(minmax[0], static_cast<double>(p.intensity));
+                minmax[1] = std::max(minmax[1], static_cast<double>(p.intensity));
+            }
+        }
+        if (minmax[0] > minmax[1]) {
+            minmax[0] = minmax[1] = 0.0;
+        }
         cloud->resize(inputCloud->size());
         for (int i = 0; i < static_cast<int>(inputCloud->size()); ++i) {
             auto &ip = inputCloud->at(i);
@@ -290,10 +297,10 @@ public:
             op.x = ip.x;
             op.y = ip.y;
             op.z = ip.z;
-            table->GetColor(ip.intensity, rgb);
-            op.r = static_cast<std::uint8_t>(rgb[0] * 255.0f);
-            op.g = static_cast<std::uint8_t>(rgb[1] * 255.0f);
-            op.b = static_cast<std::uint8_t>(rgb[2] * 255.0f);
+            const Colour rgb = ColormapColour(mode, ip.intensity, minmax);
+            op.r = static_cast<std::uint8_t>(rgb.r * 255.0f);
+            op.g = static_cast<std::uint8_t>(rgb.g * 255.0f);
+            op.b = static_cast<std::uint8_t>(rgb.b * 255.0f);
             op.a = static_cast<std::uint8_t>(255.0f);
         }
     }
@@ -323,14 +330,15 @@ public:
 
     ~Cloud() override = default;
 
-    void Draw() const override {
-        glPointSize(size);
-        glBegin(GL_POINTS);
+    void Draw(Painter &painter) const override {
+        painter.PointSize(size);
+        painter.Begin(Painter::POINTS);
+        painter.Reserve(cloud->size());
         for (const auto &p : cloud->points) {
-            glColor4f(ExpandPCLColor(p));
-            glVertex3f(ExpandPCLPointXYZ(p));
+            painter.Color(ExpandPCLColor(p));
+            painter.Vertex(ExpandPCLPointXYZ(p));
         }
-        glEnd();
+        painter.End();
     }
 
     Cloud()

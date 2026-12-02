@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/line.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/utils.hpp"
 
 namespace ns_viewer {
@@ -50,15 +49,15 @@ Line::Line(Eigen::Vector3f sp, Eigen::Vector3f ep, const Colour &color, float si
 
 Line::~Line() = default;
 
-void Line::Draw() const {
-    glColor4f(ExpandColor(color));
-    glLineWidth(size);
-    pangolin::glDrawLine(ExpandVec3(sp), ExpandVec3(ep));
-    glPointSize(size * 2.0f);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(sp));
-    glVertex3f(ExpandVec3(ep));
-    glEnd();
+void Line::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
+    p.LineWidth(size);
+    p.DrawLine(ExpandVec3(sp), ExpandVec3(ep));
+    p.PointSize(size * 2.0f);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(sp));
+    p.Vertex(ExpandVec3(ep));
+    p.End();
 }
 
 std::shared_ptr<Line> Line::Create(const Vector3f &sp,

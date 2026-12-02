@@ -33,8 +33,92 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/core/viewer_configor.h"
+#include "algorithm"
+#include "cmath"
 
 namespace ns_viewer {
+
+// -------
+// CamView
+// -------
+CamView::GlMatrix CamView::ProjectionMatrix(
+    int w, int h, double fx, double fy, double cx, double cy, double near, double far) {
+    // same as 'pangolin::ProjectionMatrix' (RUB, bottom-left origin), column-major
+    const double L = -cx * near / fx;
+    const double R = (w - cx) * near / fx;
+    const double T = cy * near / fy;
+    const double B = -(h - cy) * near / fy;
+    GlMatrix P;
+    std::fill(P.m.begin(), P.m.end(), 0.0);
+    P.m[0 * 4 + 0] = 2 * near / (R - L);
+    P.m[1 * 4 + 1] = 2 * near / (T - B);
+    P.m[2 * 4 + 2] = -(far + near) / (far - near);
+    P.m[2 * 4 + 0] = (R + L) / (R - L);
+    P.m[2 * 4 + 1] = (T + B) / (T - B);
+    P.m[2 * 4 + 3] = -1.0;
+    P.m[3 * 4 + 2] = -(2 * far * near) / (far - near);
+    return P;
+}
+
+CamView::GlMatrix CamView::ModelViewLookAt(const std::array<double, 3> &eye,
+                                           const std::array<double, 3> &target,
+                                           const std::array<double, 3> &up) {
+    // same as 'pangolin::ModelViewLookAt' (RUB: x right, y up, z back), column-major
+    auto cross = [](const std::array<double, 3> &a, const std::array<double, 3> &b) {
+        return std::array<double, 3>{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+                                     a[0] * b[1] - a[1] * b[0]};
+    };
+    auto normalize = [](std::array<double, 3> v) {
+        const double n = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        if (n > 0.0) {
+            v[0] /= n, v[1] /= n, v[2] /= n;
+        }
+        return v;
+    };
+    auto dot = [](const std::array<double, 3> &a, const std::array<double, 3> &b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    };
+    const std::array<double, 3> z =
+        normalize({eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]});
+    std::array<double, 3> x = cross(up, z);
+    if (dot(x, x) < 1E-12) {
+        // 'look' and 'up' are parallel: pick any perpendicular axis instead of failing
+        x = cross(std::abs(z[0]) < 0.9 ? std::array<double, 3>{1, 0, 0}
+                                       : std::array<double, 3>{0, 1, 0},
+                  z);
+    }
+    x = normalize(x);
+    const std::array<double, 3> y = normalize(cross(z, x));
+    GlMatrix M;
+    for (int i = 0; i < 3; ++i) {
+        M.m[i * 4 + 0] = x[i];
+        M.m[i * 4 + 1] = y[i];
+        M.m[i * 4 + 2] = z[i];
+        M.m[i * 4 + 3] = 0.0;
+    }
+    M.m[12] = -dot(x, eye);
+    M.m[13] = -dot(y, eye);
+    M.m[14] = -dot(z, eye);
+    M.m[15] = 1.0;
+    return M;
+}
+
+CamView CamView::FromConfig(int w,
+                            int h,
+                            double fx,
+                            double fy,
+                            double cx,
+                            double cy,
+                            double near,
+                            double far,
+                            const std::array<double, 3> &eye,
+                            const std::array<double, 3> &target,
+                            const std::array<double, 3> &up) {
+    CamView view;
+    view.projection = ProjectionMatrix(w, h, fx, fy, cx, cy, near, far);
+    view.modelView = ModelViewLookAt(eye, target, up);
+    return view;
+}
 
 // --------------
 // ViewerConfigor

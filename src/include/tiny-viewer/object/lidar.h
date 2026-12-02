@@ -66,7 +66,7 @@ public:
 
     ~LiDAR() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     LiDAR() = default;
 
@@ -102,7 +102,7 @@ public:
 
     ~LivoxLiDAR() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     LivoxLiDAR() = default;
 

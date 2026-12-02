@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/polygon.h"
-#include "pangolin/gl/gldraw.h"
 
 namespace ns_viewer {
 
@@ -51,27 +50,27 @@ Polygon::Ptr Polygon::Create(const std::vector<Eigen::Vector3f> &verts,
     return std::make_shared<Polygon>(verts, lineMode, color);
 }
 
-void Polygon::Draw() const {
-    glColor4f(ExpandColor(color));
+void Polygon::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
     if (lineMode) {
-        glPointSize(DefaultPointSize);
-        glBegin(GL_POINTS);
+        p.PointSize(DefaultPointSize);
+        p.Begin(Painter::POINTS);
         for (const auto &v : verts) {
-            glVertex3f(ExpandVec3(v));
+            p.Vertex(ExpandVec3(v));
         }
-        glEnd();
-        glLineWidth(DefaultLineSize);
-        glBegin(GL_LINE_LOOP);
+        p.End();
+        p.LineWidth(DefaultLineSize);
+        p.Begin(Painter::LINE_LOOP);
         for (const auto &v : verts) {
-            glVertex3f(ExpandVec3(v));
+            p.Vertex(ExpandVec3(v));
         }
-        glEnd();
+        p.End();
     } else {
-        glBegin(GL_POLYGON);
+        p.Begin(Painter::POLYGON);
         for (const auto &v : verts) {
-            glVertex3f(ExpandVec3(v));
+            p.Vertex(ExpandVec3(v));
         }
-        glEnd();
+        p.End();
     }
 }
 }  // namespace ns_viewer

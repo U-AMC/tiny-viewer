@@ -66,7 +66,7 @@ public:
 
     ~Landmark() override = default;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Landmark() = default;
 
@@ -145,9 +145,9 @@ public:
 
     ~Cloud() override = default;
 
-    void Draw() const override {
+    void Draw(Painter &painter) const override {
         for (const auto &lm : landmarks) {
-            lm.Draw();
+            lm.Draw(painter);
         }
     }
 

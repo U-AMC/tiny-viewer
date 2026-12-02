@@ -33,8 +33,8 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/cube.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
+#include "array"
 
 namespace ns_viewer {
 
@@ -65,62 +65,56 @@ Cube::Cube(
 
 Cube::~Cube() = default;
 
-void Cube::Draw() const {
-    glColor4f(ExpandColor(color));
+void Cube::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
 
     if (lineMode) {
-        glLineWidth(DefaultLineSize);
-        pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v2));
-        pangolin::glDrawLine(ExpandVec3(v3), ExpandVec3(v4));
-        pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v3));
-        pangolin::glDrawLine(ExpandVec3(v2), ExpandVec3(v4));
+        p.LineWidth(DefaultLineSize);
+        p.DrawLine(ExpandVec3(v1), ExpandVec3(v2));
+        p.DrawLine(ExpandVec3(v3), ExpandVec3(v4));
+        p.DrawLine(ExpandVec3(v1), ExpandVec3(v3));
+        p.DrawLine(ExpandVec3(v2), ExpandVec3(v4));
 
-        pangolin::glDrawLine(ExpandVec3(v5), ExpandVec3(v6));
-        pangolin::glDrawLine(ExpandVec3(v7), ExpandVec3(v8));
-        pangolin::glDrawLine(ExpandVec3(v5), ExpandVec3(v7));
-        pangolin::glDrawLine(ExpandVec3(v6), ExpandVec3(v8));
+        p.DrawLine(ExpandVec3(v5), ExpandVec3(v6));
+        p.DrawLine(ExpandVec3(v7), ExpandVec3(v8));
+        p.DrawLine(ExpandVec3(v5), ExpandVec3(v7));
+        p.DrawLine(ExpandVec3(v6), ExpandVec3(v8));
 
-        pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v5));
-        pangolin::glDrawLine(ExpandVec3(v2), ExpandVec3(v6));
-        pangolin::glDrawLine(ExpandVec3(v3), ExpandVec3(v7));
-        pangolin::glDrawLine(ExpandVec3(v4), ExpandVec3(v8));
+        p.DrawLine(ExpandVec3(v1), ExpandVec3(v5));
+        p.DrawLine(ExpandVec3(v2), ExpandVec3(v6));
+        p.DrawLine(ExpandVec3(v3), ExpandVec3(v7));
+        p.DrawLine(ExpandVec3(v4), ExpandVec3(v8));
 
     } else {
-        const GLfloat verts[] = {
-            ExpandVec3(v1), ExpandVec3(v2), ExpandVec3(v3), ExpandVec3(v4),  // FRONT
-            ExpandVec3(v5), ExpandVec3(v6), ExpandVec3(v7), ExpandVec3(v8),  // BACK
-            ExpandVec3(v1), ExpandVec3(v3), ExpandVec3(v5), ExpandVec3(v7),  // LEFT
-            ExpandVec3(v2), ExpandVec3(v4), ExpandVec3(v6), ExpandVec3(v8),  // RIGHT
-            ExpandVec3(v1), ExpandVec3(v2), ExpandVec3(v5), ExpandVec3(v6),  // TOP
-            ExpandVec3(v3), ExpandVec3(v4), ExpandVec3(v7), ExpandVec3(v8)   // BOTTOM
-        };
-
-        glVertexPointer(3, GL_FLOAT, 0, verts);
-        glEnableClientState(GL_VERTEX_ARRAY);
-
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-        glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
-
-        glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
-        glDrawArrays(GL_TRIANGLE_STRIP, 12, 4);
-
-        glDrawArrays(GL_TRIANGLE_STRIP, 16, 4);
-        glDrawArrays(GL_TRIANGLE_STRIP, 20, 4);
-
-        glDisableClientState(GL_VERTEX_ARRAY);
+        // six faces as triangle strips: front, back, left, right, top, bottom
+        const std::array<std::array<const Eigen::Vector3f *, 4>, 6> faces = {{
+            {&v1, &v2, &v3, &v4},
+            {&v5, &v6, &v7, &v8},
+            {&v1, &v3, &v5, &v7},
+            {&v2, &v4, &v6, &v8},
+            {&v1, &v2, &v5, &v6},
+            {&v3, &v4, &v7, &v8},
+        }};
+        for (const auto &face : faces) {
+            p.Begin(Painter::TRIANGLE_STRIP);
+            for (const Eigen::Vector3f *v : face) {
+                p.Vertex(*v);
+            }
+            p.End();
+        }
     }
 
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(v1));
-    glVertex3f(ExpandVec3(v2));
-    glVertex3f(ExpandVec3(v3));
-    glVertex3f(ExpandVec3(v4));
-    glVertex3f(ExpandVec3(v5));
-    glVertex3f(ExpandVec3(v6));
-    glVertex3f(ExpandVec3(v7));
-    glVertex3f(ExpandVec3(v8));
-    glEnd();
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(v1));
+    p.Vertex(ExpandVec3(v2));
+    p.Vertex(ExpandVec3(v3));
+    p.Vertex(ExpandVec3(v4));
+    p.Vertex(ExpandVec3(v5));
+    p.Vertex(ExpandVec3(v6));
+    p.Vertex(ExpandVec3(v7));
+    p.Vertex(ExpandVec3(v8));
+    p.End();
 }
 
 Cube::Ptr Cube::Create(const Posef &pose,

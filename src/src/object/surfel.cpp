@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/object/surfel.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/utils.hpp"
 #include "tiny-viewer/core/pose.hpp"
 #include "random"
@@ -92,11 +91,11 @@ Surfel::Surfel(const Vector4f &plane,
 
 Surfel::~Surfel() = default;
 
-void Surfel::Draw() const {
+void Surfel::Draw(Painter &p) const {
     if (drawCube) {
-        cube.Draw();
+        cube.Draw(p);
     }
-    polygon.Draw();
+    polygon.Draw(p);
 }
 
 Surfel::Ptr Surfel::Create(

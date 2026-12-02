@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/object/landmark.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -65,11 +64,11 @@ Landmark::Ptr Landmark::Create(const Vector3f &p, const Colour &color, float siz
     return std::make_shared<Landmark>(p, color, size);
 }
 
-void Landmark::Draw() const {
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
+void Landmark::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
     for (int i = 0; i < static_cast<int>(verts.size()); i += 2) {
-        pangolin::glDrawLine(ExpandVec3(verts.at(i + 0)), ExpandVec3(verts.at(i + 1)));
+        p.DrawLine(ExpandVec3(verts.at(i + 0)), ExpandVec3(verts.at(i + 1)));
     }
 }
 }  // namespace ns_viewer

@@ -68,7 +68,7 @@ public:
 
     ~Radar() override = default;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Radar() = default;
 

@@ -70,7 +70,7 @@ public:
 
     ~Line() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Line() = default;
 

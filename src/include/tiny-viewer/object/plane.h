@@ -36,7 +36,6 @@
 #define TINY_VIEWER_PLANE_H
 
 #include "tiny-viewer/entity/entity.h"
-#include "pangolin/gl/opengl_render_state.h"
 #include "tiny-viewer/entity/coordinate.h"
 
 namespace ns_viewer {
@@ -61,36 +60,36 @@ public:
           float subWidth,
           bool lineMode,
           const Colour &color = GetUniqueColour(),
-          pangolin::AxisDirection mainAxis = pangolin::AxisX,
-          pangolin::AxisDirection subAxis = pangolin::AxisY);
+          AxisDirection mainAxis = AxisX,
+          AxisDirection subAxis = AxisY);
 
     Plane(const Eigen::Vector4f &plane,
           float mainWidth,
           float subWidth,
           bool lineMode,
           const Colour &color = GetUniqueColour(),
-          pangolin::AxisDirection mainAxis = pangolin::AxisX,
-          pangolin::AxisDirection subAxis = pangolin::AxisY);
+          AxisDirection mainAxis = AxisX,
+          AxisDirection subAxis = AxisY);
 
     static Ptr Create(const Posef &pose,
                       float mainWidth,
                       float subWidth,
                       bool lineMode,
                       const Colour &color = GetUniqueColour(),
-                      pangolin::AxisDirection mainAxis = pangolin::AxisX,
-                      pangolin::AxisDirection subAxis = pangolin::AxisY);
+                      AxisDirection mainAxis = AxisX,
+                      AxisDirection subAxis = AxisY);
 
     static Ptr Create(const Eigen::Vector4f &plane,
                       float mainWidth,
                       float subWidth,
                       bool lineMode,
                       const Colour &color = GetUniqueColour(),
-                      pangolin::AxisDirection mainAxis = pangolin::AxisX,
-                      pangolin::AxisDirection subAxis = pangolin::AxisY);
+                      AxisDirection mainAxis = AxisX,
+                      AxisDirection subAxis = AxisY);
 
     ~Plane() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Plane() = default;
 

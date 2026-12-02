@@ -37,10 +37,74 @@
 
 #include "cereal/cereal.hpp"
 #include "tiny-viewer/entity/utils.h"
-#include "pangolin/display/view.h"
+#include "array"
+#include "functional"
+#include "map"
+#include "string"
+#include "unordered_map"
+#include "vector"
 
 namespace ns_viewer {
 // GlSl Graphics shader program for display
+// layout of the sub-windows of a 'MultiViewer' (same enumerators and values as the former
+// 'pangolin::Layout', so saved configurations stay valid)
+enum Layout {
+    LayoutOverlay = 0,
+    LayoutVertical,
+    LayoutHorizontal,
+    LayoutEqual,
+    LayoutEqualVertical,
+    LayoutEqualHorizontal
+};
+
+// key codes for 'callBacks': a lower-case character for the plain key, 'KEY_CTRL + c' for ctrl + c
+// (same values as the former 'pangolin::PANGO_CTRL' scheme, e.g. KEY_CTRL + 's' == 19)
+constexpr int KEY_CTRL = -96;
+
+/**
+ * Camera of a view: OpenGL projection and model-view (world to camera) matrices, column-major.
+ * Serialized like the former 'pangolin::OpenGlRenderState' ("projection_mat", "model_view_mat",
+ * 16 unnamed values each), so '.cam' and '.view' files keep their format.
+ */
+struct CamView {
+    struct GlMatrix {
+        std::array<double, 16> m{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+
+        template <class Archive>
+        void serialize(Archive &ar) {
+            for (double &i : m) {
+                ar(i);
+            }
+        }
+    };
+
+    GlMatrix projection;
+    GlMatrix modelView;
+
+    CamView() = default;
+
+    // pin-hole projection (like 'pangolin::ProjectionMatrix') and look-at model view with the
+    // world z axis up (like 'pangolin::ModelViewLookAt(..., AxisZ)')
+    static CamView FromConfig(int w, int h, double fx, double fy, double cx, double cy,
+                              double near, double far,
+                              const std::array<double, 3> &eye,
+                              const std::array<double, 3> &target,
+                              const std::array<double, 3> &up = {0.0, 0.0, 1.0});
+
+    static GlMatrix ProjectionMatrix(int w, int h, double fx, double fy, double cx, double cy,
+                                     double near, double far);
+
+    static GlMatrix ModelViewLookAt(const std::array<double, 3> &eye,
+                                    const std::array<double, 3> &target,
+                                    const std::array<double, 3> &up);
+
+    template <class Archive>
+    void serialize(Archive &ar) {
+        ar(cereal::make_nvp("projection_mat", projection),
+           cereal::make_nvp("model_view_mat", modelView));
+    }
+};
+
 enum class ObjRenderMode { UV = 0, TEX, COLOR, NORMAL, MATCAP, VERTEX, NUM_MODES };
 
 struct Window {
@@ -48,7 +112,7 @@ struct Window {
     Colour backGroundColor = Colour::White();
     int width = 640 * 2;
     int height = 480 * 2;
-    pangolin::Layout layout = pangolin::LayoutEqual;
+    Layout layout = LayoutEqual;
 
 public:
     template <class Archive>

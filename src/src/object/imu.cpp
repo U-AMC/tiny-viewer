@@ -54,8 +54,8 @@ IMU::Ptr IMU::Create(const Posef &pose, const Colour &colour, float size) {
     return std::make_shared<IMU>(pose, size, colour);
 }
 
-void IMU::Draw() const {
-    cube.Draw();
-    coord.Draw();
+void IMU::Draw(Painter &p) const {
+    cube.Draw(p);
+    coord.Draw(p);
 }
 }  // namespace ns_viewer

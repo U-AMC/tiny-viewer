@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/cone.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -58,24 +57,24 @@ Cone::Cone(const Posef &pose, float height, float angle, const Colour &color)
 
 Cone::~Cone() = default;
 
-void Cone::Draw() const {
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
+void Cone::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
     for (int i = 0; i < 8; ++i) {
         const Eigen::Vector3f &vj = verts.at((i + 1) % 8);
-        pangolin::glDrawLine(ExpandVec3(verts.at(i)), ExpandVec3(tp));
-        pangolin::glDrawLine(ExpandVec3(verts.at(i)), ExpandVec3(bp));
-        pangolin::glDrawLine(ExpandVec3(verts.at(i)), ExpandVec3(vj));
+        p.DrawLine(ExpandVec3(verts.at(i)), ExpandVec3(tp));
+        p.DrawLine(ExpandVec3(verts.at(i)), ExpandVec3(bp));
+        p.DrawLine(ExpandVec3(verts.at(i)), ExpandVec3(vj));
     }
 
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(tp));
-    glVertex3f(ExpandVec3(bp));
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(tp));
+    p.Vertex(ExpandVec3(bp));
     for (int i = 0; i < 8; ++i) {
-        glVertex3f(ExpandVec3(verts.at(i)));
+        p.Vertex(ExpandVec3(verts.at(i)));
     }
-    glEnd();
+    p.End();
 }
 
 Cone::Ptr Cone::Create(const Posef &pose, float height, float angle, const Colour &color) {

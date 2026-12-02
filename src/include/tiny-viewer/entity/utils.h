@@ -35,7 +35,38 @@
 #ifndef TINY_VIEWER_UTILS_H
 #define TINY_VIEWER_UTILS_H
 
-#include "pcl/visualization/pcl_visualizer.h"
+// standard and PCL (common) headers the former 'pcl/visualization/pcl_visualizer.h' include made
+// available to every file including this one; ctraj and iKalibr rely on some of them
+#include "algorithm"
+#include "functional"
+#include "iostream"
+#include "list"
+#include "map"
+#include "memory"
+#include "mutex"
+#include "numeric"
+#include "optional"
+#include "set"
+#include "sstream"
+#include "string"
+#include "thread"
+#include "unordered_set"
+#include "utility"
+#include "vector"
+#include "Eigen/Dense"
+#include "pcl/pcl_base.h"
+#include "pcl/pcl_macros.h"
+#include "pcl/point_cloud.h"
+#include "pcl/point_types.h"
+#include "pcl/correspondence.h"
+#include "pcl/ModelCoefficients.h"
+#include "pcl/PCLPointCloud2.h"
+#include "pcl/PolygonMesh.h"
+#include "pcl/TextureMesh.h"
+#include "pcl/console/print.h"
+#include "pcl/common/common.h"
+#include "pcl/common/io.h"
+#include "pcl/common/transforms.h"
 #include "cereal/cereal.hpp"
 #include "cereal/types/vector.hpp"
 #include "cereal/types/array.hpp"
@@ -45,8 +76,7 @@
 #include "cereal/archives/binary.hpp"
 #include "cereal/types/polymorphic.hpp"
 #include "fstream"
-#include "pangolin/gl/colour.h"
-#include "pangolin/gl/opengl_render_state.h"
+#include "tiny-viewer/core/colour.h"
 
 namespace ns_viewer {
 
@@ -67,12 +97,53 @@ namespace ns_viewer {
 #define ExpandColor(c) c.r, c.g, c.b, c.a
 #define ExpandPCLColor(p) p.r * 0.00392, p.g * 0.00392, p.b * 0.00392, p.a * 0.00392
 
-using IntensityMode = pcl::visualization::LookUpTableRepresentationProperties;
-using ColourWheel = pangolin::ColourWheel;
-using Colour = pangolin::Colour;
+// axis directions (same enumerators and values as the former 'pangolin::AxisDirection')
+enum AxisDirection { AxisNone, AxisNegX, AxisX, AxisNegY, AxisY, AxisNegZ, AxisZ };
 
-vtkSmartPointer<vtkLookupTable> GetColormapLUT(
-    pcl::visualization::LookUpTableRepresentationProperties colormapType, double minmax[2]);
+const static double AxisDirectionVector[7][3] = {{0, 0, 0},  {-1, 0, 0}, {1, 0, 0}, {0, -1, 0},
+                                                 {0, 1, 0},  {0, 0, -1}, {0, 0, 1}};
+
+/**
+ * Colormaps for scalar (intensity) colouring. The first eight enumerators keep the names and values
+ * of the former PCL/VTK alias ('pcl::visualization::LookUpTableRepresentationProperties') so existing
+ * code such as 'IntensityMode::PCL_VISUALIZER_LUT_HSV' still compiles; they reproduce the old VTK
+ * lookup tables. The remaining ones map to Iridescence's 'glk::COLORMAP' tables.
+ */
+enum class IntensityMode : int {
+    PCL_VISUALIZER_LUT_JET = 0,
+    PCL_VISUALIZER_LUT_JET_INVERSE,
+    PCL_VISUALIZER_LUT_HSV,
+    PCL_VISUALIZER_LUT_HSV_INVERSE,
+    PCL_VISUALIZER_LUT_GREY,
+    PCL_VISUALIZER_LUT_BLUE2RED,
+    PCL_VISUALIZER_LUT_RANGE_AUTO,
+    PCL_VISUALIZER_LUT_VIRIDIS,
+    // Iridescence colormaps (glk::COLORMAP)
+    TURBO,
+    JET,
+    CIVIDIS,
+    OCEAN,
+    SPRING,
+    SUMMER,
+    AUTUMN,
+    WINTER,
+    GREAN_YELLOW,
+    BLUE_RED,
+    PUBUGN,
+    TURBID,
+    PASTEL,
+    HELIX,
+    PHASE,
+    VEGETATION,
+    CURL,
+    COOL_WARM
+};
+
+/**
+ * Colour of 'value' under the colormap 'mode' when the data spans [minmax[0], minmax[1]]
+ * (values are clamped to the range, like the former VTK lookup table).
+ */
+Colour ColormapColour(IntensityMode mode, double value, const double minmax[2]);
 
 std::pair<Eigen::Vector3f, Eigen::Vector3f> TangentBasis(const Eigen::Vector3f &v);
 
@@ -119,26 +190,14 @@ void serialize(Archive &archive, Eigen::Quaternion<ScaleType> &q) {
 }
 }  // namespace Eigen
 
-namespace pangolin {
+namespace ns_viewer {
 template <class Archive>
 void serialize(Archive &ar, ns_viewer::Colour &color) {
     ar(cereal::make_nvp("red", color.red), cereal::make_nvp("green", color.green),
        cereal::make_nvp("blue", color.blue), cereal::make_nvp("alpha", color.alpha));
 }
 
-template <class Archive>
-void serialize(Archive &ar, OpenGlMatrix &m) {
-    for (double &i : m.m) {
-        ar(i);
-    }
-}
-
-template <class Archive>
-void serialize(Archive &ar, OpenGlRenderState &m) {
-    ar(cereal::make_nvp("projection_mat", m.GetProjectionMatrix()),
-       cereal::make_nvp("model_view_mat", m.GetModelViewMatrix()));
-}
-}  // namespace pangolin
+}  // namespace ns_viewer
 
 namespace pcl {
 template <class Archive>

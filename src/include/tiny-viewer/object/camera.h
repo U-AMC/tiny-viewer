@@ -71,7 +71,7 @@ public:
 
     ~Camera() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Camera() = default;
 
@@ -115,7 +115,7 @@ public:
 
     ~CubeCamera() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     CubeCamera() = default;
 

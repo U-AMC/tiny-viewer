@@ -79,7 +79,7 @@ public:
 
     ~Path() override = default;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Path() = default;
 

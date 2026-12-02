@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/object/radar.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -69,32 +68,32 @@ Radar::Radar(const Posef &pose, float size, const Colour &color)
     }
 }
 
-void Radar::Draw() const {
-    coord.Draw();
+void Radar::Draw(Painter &p) const {
+    coord.Draw(p);
 
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
     for (int i = 0; i < 8; ++i) {
         const Eigen::Vector3f &vj = tVerts.at((i + 1) % 8);
-        pangolin::glDrawLine(ExpandVec3(tVerts.at(i)), ExpandVec3(cenVert));
-        pangolin::glDrawLine(ExpandVec3(tVerts.at(i)), ExpandVec3(vj));
+        p.DrawLine(ExpandVec3(tVerts.at(i)), ExpandVec3(cenVert));
+        p.DrawLine(ExpandVec3(tVerts.at(i)), ExpandVec3(vj));
     }
     for (int i = 0; i < 4; ++i) {
         const Eigen::Vector3f &vj = bVerts.at((i + 1) % 4);
-        pangolin::glDrawLine(ExpandVec3(bVerts.at(i)), ExpandVec3(cenVert));
-        pangolin::glDrawLine(ExpandVec3(bVerts.at(i)), ExpandVec3(vj));
+        p.DrawLine(ExpandVec3(bVerts.at(i)), ExpandVec3(cenVert));
+        p.DrawLine(ExpandVec3(bVerts.at(i)), ExpandVec3(vj));
     }
 
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(cenVert));
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(cenVert));
     for (int i = 0; i < 8; ++i) {
-        glVertex3f(ExpandVec3(tVerts.at(i)));
+        p.Vertex(ExpandVec3(tVerts.at(i)));
     }
     for (int i = 0; i < 4; ++i) {
-        glVertex3f(ExpandVec3(bVerts.at(i)));
+        p.Vertex(ExpandVec3(bVerts.at(i)));
     }
-    glEnd();
+    p.End();
 }
 
 Radar::Ptr Radar::Create(const Posef &pose, float size, const Colour &color) {

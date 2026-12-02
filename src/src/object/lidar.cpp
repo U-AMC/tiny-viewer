@@ -54,9 +54,9 @@ LiDAR::Ptr LiDAR::Create(const Posef &pose, float size, const Colour &color) {
 
 LiDAR::~LiDAR() = default;
 
-void LiDAR::Draw() const {
-    coord.Draw();
-    cylinder.Draw();
+void LiDAR::Draw(Painter &p) const {
+    coord.Draw(p);
+    cylinder.Draw(p);
 }
 
 LivoxLiDAR::LivoxLiDAR(const Posef &pose, float size, const Colour &color)
@@ -96,11 +96,11 @@ LivoxLiDAR::Ptr LivoxLiDAR::Create(const Posef &pose, float size, const Colour &
 
 LivoxLiDAR::~LivoxLiDAR() = default;
 
-void LivoxLiDAR::Draw() const {
-    coord.Draw();
-    cube.Draw();
+void LivoxLiDAR::Draw(Painter &p) const {
+    coord.Draw(p);
+    cube.Draw(p);
     for (const auto &line : lines) {
-        line.Draw();
+        line.Draw(p);
     }
 }
 }  // namespace ns_viewer

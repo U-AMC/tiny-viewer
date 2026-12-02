@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/object/camera.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -69,26 +68,26 @@ Camera::Ptr Camera::Create(const Posef &pose, const Colour &color, float size) {
     return std::make_shared<Camera>(pose, size, color);
 }
 
-void Camera::Draw() const {
-    coord.Draw();
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v1));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v2));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v3));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v4));
-    pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v2));
-    pangolin::glDrawLine(ExpandVec3(v3), ExpandVec3(v4));
-    pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v3));
-    pangolin::glDrawLine(ExpandVec3(v2), ExpandVec3(v4));
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(v0));
-    glVertex3f(ExpandVec3(v1));
-    glVertex3f(ExpandVec3(v2));
-    glVertex3f(ExpandVec3(v3));
-    glVertex3f(ExpandVec3(v4));
-    glEnd();
+void Camera::Draw(Painter &p) const {
+    coord.Draw(p);
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v1));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v2));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v3));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v4));
+    p.DrawLine(ExpandVec3(v1), ExpandVec3(v2));
+    p.DrawLine(ExpandVec3(v3), ExpandVec3(v4));
+    p.DrawLine(ExpandVec3(v1), ExpandVec3(v3));
+    p.DrawLine(ExpandVec3(v2), ExpandVec3(v4));
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(v0));
+    p.Vertex(ExpandVec3(v1));
+    p.Vertex(ExpandVec3(v2));
+    p.Vertex(ExpandVec3(v3));
+    p.Vertex(ExpandVec3(v4));
+    p.End();
 }
 
 //-------
@@ -126,26 +125,26 @@ CubeCamera::Ptr CubeCamera::Create(const Posef &pose, const Colour &color, float
     return std::make_shared<CubeCamera>(pose, size, color);
 }
 
-void CubeCamera::Draw() const {
-    coord.Draw();
-    cube.Draw();
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v1));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v2));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v3));
-    pangolin::glDrawLine(ExpandVec3(v0), ExpandVec3(v4));
-    pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v2));
-    pangolin::glDrawLine(ExpandVec3(v3), ExpandVec3(v4));
-    pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v3));
-    pangolin::glDrawLine(ExpandVec3(v2), ExpandVec3(v4));
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(v0));
-    glVertex3f(ExpandVec3(v1));
-    glVertex3f(ExpandVec3(v2));
-    glVertex3f(ExpandVec3(v3));
-    glVertex3f(ExpandVec3(v4));
-    glEnd();
+void CubeCamera::Draw(Painter &p) const {
+    coord.Draw(p);
+    cube.Draw(p);
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v1));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v2));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v3));
+    p.DrawLine(ExpandVec3(v0), ExpandVec3(v4));
+    p.DrawLine(ExpandVec3(v1), ExpandVec3(v2));
+    p.DrawLine(ExpandVec3(v3), ExpandVec3(v4));
+    p.DrawLine(ExpandVec3(v1), ExpandVec3(v3));
+    p.DrawLine(ExpandVec3(v2), ExpandVec3(v4));
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(v0));
+    p.Vertex(ExpandVec3(v1));
+    p.Vertex(ExpandVec3(v2));
+    p.Vertex(ExpandVec3(v3));
+    p.Vertex(ExpandVec3(v4));
+    p.End();
 }
 }  // namespace ns_viewer

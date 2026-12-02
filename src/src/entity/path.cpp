@@ -73,9 +73,9 @@ Path::Path(const std::string &svgCode, float size, const Colour &color)
 Path::Path(const std::string &svgCode, const Colour &color, float size)
     : Path(svgCode, size, color) {}
 
-void Path::Draw() const {
+void Path::Draw(Painter &p) const {
     for (const auto &line : lines) {
-        line.Draw();
+        line.Draw(p);
     }
 }
 

@@ -59,7 +59,7 @@ public:
 
     ~Polygon() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     Polygon() = default;
 

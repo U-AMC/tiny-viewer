@@ -64,7 +64,7 @@ public:
 
     ~Surfel() override;
 
-    void Draw() const override;
+    void Draw(Painter &p) const override;
 
     static Ptr Random(float bound);
 

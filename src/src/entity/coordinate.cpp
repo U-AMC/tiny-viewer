@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/coordinate.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -42,9 +41,9 @@ Coordinate::Coordinate(const ns_viewer::Posef &pose, float size)
       pose(pose.matrix44()),
       size(size) {}
 
-void Coordinate::Draw() const {
-    glLineWidth(5.0f);
-    pangolin::glDrawAxis(pose, size);
+void Coordinate::Draw(Painter &p) const {
+    p.LineWidth(5.0f);
+    p.DrawAxis(pose, size);
 }
 
 Coordinate::Ptr Coordinate::Create(const Posef &pose, float size) {

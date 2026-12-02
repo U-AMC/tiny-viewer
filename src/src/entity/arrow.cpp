@@ -33,7 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.00
 
 #include "tiny-viewer/entity/arrow.h"
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/core/utils.hpp"
 
 namespace ns_viewer {
@@ -63,24 +62,24 @@ Arrow::Arrow(Eigen::Vector3f sp, Eigen::Vector3f ep, const Colour &color, float 
 
 Arrow::~Arrow() = default;
 
-void Arrow::Draw() const {
-    glColor4f(ExpandColor(color));
-    glLineWidth(size);
-    pangolin::glDrawLine(ExpandVec3(sp), ExpandVec3(ep));
+void Arrow::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
+    p.LineWidth(size);
+    p.DrawLine(ExpandVec3(sp), ExpandVec3(ep));
     for (int i = 0; i < 4; ++i) {
-        pangolin::glDrawLine(ExpandVec3(verts.at(i)), ExpandVec3(sp));
-        pangolin::glDrawLine(ExpandVec3(verts.at(i)), ExpandVec3(mp));
+        p.DrawLine(ExpandVec3(verts.at(i)), ExpandVec3(sp));
+        p.DrawLine(ExpandVec3(verts.at(i)), ExpandVec3(mp));
     }
 
-    glPointSize(size * 2.0f);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(sp));
-    glVertex3f(ExpandVec3(ep));
-    glVertex3f(ExpandVec3(mp));
+    p.PointSize(size * 2.0f);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(sp));
+    p.Vertex(ExpandVec3(ep));
+    p.Vertex(ExpandVec3(mp));
     for (int i = 0; i < 4; ++i) {
-        glVertex3f(ExpandVec3(verts.at(i)));
+        p.Vertex(ExpandVec3(verts.at(i)));
     }
-    glEnd();
+    p.End();
 }
 
 std::shared_ptr<Arrow> Arrow::Create(const Vector3f &sp,

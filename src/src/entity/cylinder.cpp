@@ -33,8 +33,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "tiny-viewer/entity/cylinder.h"
-#include "pangolin/gl/gldraw.h"
-#include "pangolin/gl/gl.h"
 #include "tiny-viewer/core/pose.hpp"
 
 namespace ns_viewer {
@@ -62,30 +60,30 @@ Cylinder::Ptr Cylinder::Create(const Posef &pose, float height, float radius, co
 
 Cylinder::~Cylinder() = default;
 
-void Cylinder::Draw() const {
-    glColor4f(ExpandColor(color));
-    glLineWidth(DefaultLineSize);
+void Cylinder::Draw(Painter &p) const {
+    p.Color(ExpandColor(color));
+    p.LineWidth(DefaultLineSize);
 
     for (int i = 0; i < 8; ++i) {
         int j = (i + 1) % 8;
         const Eigen::Vector3f &tvi = tops.at(i);
         const Eigen::Vector3f &tvj = tops.at(j);
-        pangolin::glDrawLine(ExpandVec3(tvi), ExpandVec3(tvj));
+        p.DrawLine(ExpandVec3(tvi), ExpandVec3(tvj));
 
         const Eigen::Vector3f &bvi = bottoms.at(i);
         const Eigen::Vector3f &bvj = bottoms.at(j);
-        pangolin::glDrawLine(ExpandVec3(bvi), ExpandVec3(bvj));
+        p.DrawLine(ExpandVec3(bvi), ExpandVec3(bvj));
 
-        pangolin::glDrawLine(ExpandVec3(tvi), ExpandVec3(bvi));
+        p.DrawLine(ExpandVec3(tvi), ExpandVec3(bvi));
     }
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
     for (int i = 0; i < 8; ++i) {
         const Eigen::Vector3f &tvi = tops.at(i);
         const Eigen::Vector3f &bvi = bottoms.at(i);
-        glVertex3f(ExpandVec3(tvi));
-        glVertex3f(ExpandVec3(bvi));
+        p.Vertex(ExpandVec3(tvi));
+        p.Vertex(ExpandVec3(bvi));
     }
-    glEnd();
+    p.End();
 }
 }  // namespace ns_viewer

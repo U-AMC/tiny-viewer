@@ -32,7 +32,6 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-#include "pangolin/gl/gldraw.h"
 #include "tiny-viewer/object/plane.h"
 #include "tiny-viewer/core/pose.hpp"
 
@@ -43,8 +42,8 @@ Plane::Plane(const Posef &pose,
              float subWidth,
              bool lineMode,
              const Colour &color,
-             pangolin::AxisDirection mainAxis,
-             pangolin::AxisDirection subAxis)
+             AxisDirection mainAxis,
+             AxisDirection subAxis)
     : Entity(),
       lineMode(lineMode),
       color(color),
@@ -52,9 +51,9 @@ Plane::Plane(const Posef &pose,
     Eigen::Vector3f p = pose.translation;
 
     Eigen::Vector3f ma = 0.5f * mainWidth * pose.rotation *
-                         Eigen::Vector3f(ExpandAryVec3(pangolin::AxisDirectionVector[mainAxis]));
+                         Eigen::Vector3f(ExpandAryVec3(AxisDirectionVector[mainAxis]));
     Eigen::Vector3f sa = 0.5f * subWidth * pose.rotation *
-                         Eigen::Vector3f(ExpandAryVec3(pangolin::AxisDirectionVector[subAxis]));
+                         Eigen::Vector3f(ExpandAryVec3(AxisDirectionVector[subAxis]));
 
     v1 = p + ma + sa;
     v2 = p + ma - sa;
@@ -67,8 +66,8 @@ Plane::Plane(const Vector4f &plane,
              float subWidth,
              bool lineMode,
              const Colour &color,
-             pangolin::AxisDirection mainAxis,
-             pangolin::AxisDirection subAxis)
+             AxisDirection mainAxis,
+             AxisDirection subAxis)
     : Plane(
           [&plane]() {
               Eigen::Vector3f zAxis = plane.block<3, 1>(0, 0);
@@ -91,8 +90,8 @@ Plane::Ptr Plane::Create(const Posef &pose,
                          float subWidth,
                          bool lineMode,
                          const Colour &color,
-                         pangolin::AxisDirection mainAxis,
-                         pangolin::AxisDirection subAxis) {
+                         AxisDirection mainAxis,
+                         AxisDirection subAxis) {
     return std::make_shared<Plane>(pose, mainWidth, subWidth, lineMode, color, mainAxis, subAxis);
 }
 
@@ -101,40 +100,34 @@ Plane::Ptr Plane::Create(const Vector4f &plane,
                          float subWidth,
                          bool lineMode,
                          const Colour &color,
-                         pangolin::AxisDirection mainAxis,
-                         pangolin::AxisDirection subAxis) {
+                         AxisDirection mainAxis,
+                         AxisDirection subAxis) {
     return std::make_shared<Plane>(plane, mainWidth, subWidth, lineMode, color, mainAxis, subAxis);
 }
 
 Plane::~Plane() = default;
 
-void Plane::Draw() const {
-    coord.Draw();
-    glColor4f(ExpandColor(color));
+void Plane::Draw(Painter &p) const {
+    coord.Draw(p);
+    p.Color(ExpandColor(color));
     if (lineMode) {
-        glLineWidth(DefaultLineSize);
-        pangolin::glDrawLine(ExpandVec3(v1), ExpandVec3(v2));
-        pangolin::glDrawLine(ExpandVec3(v2), ExpandVec3(v3));
-        pangolin::glDrawLine(ExpandVec3(v3), ExpandVec3(v4));
-        pangolin::glDrawLine(ExpandVec3(v4), ExpandVec3(v1));
+        p.LineWidth(DefaultLineSize);
+        p.DrawLine(ExpandVec3(v1), ExpandVec3(v2));
+        p.DrawLine(ExpandVec3(v2), ExpandVec3(v3));
+        p.DrawLine(ExpandVec3(v3), ExpandVec3(v4));
+        p.DrawLine(ExpandVec3(v4), ExpandVec3(v1));
     } else {
-        const GLfloat verts[] = {
-            ExpandVec3(v1), ExpandVec3(v2), ExpandVec3(v3),
-            ExpandVec3(v1), ExpandVec3(v3), ExpandVec3(v4),
-        };
-
-        glVertexPointer(3, GL_FLOAT, 0, verts);
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-
-        glDisableClientState(GL_VERTEX_ARRAY);
+        p.Begin(Painter::TRIANGLES);
+        p.Vertex(v1), p.Vertex(v2), p.Vertex(v3);
+        p.Vertex(v1), p.Vertex(v3), p.Vertex(v4);
+        p.End();
     }
-    glPointSize(DefaultPointSize);
-    glBegin(GL_POINTS);
-    glVertex3f(ExpandVec3(v1));
-    glVertex3f(ExpandVec3(v2));
-    glVertex3f(ExpandVec3(v3));
-    glVertex3f(ExpandVec3(v4));
-    glEnd();
+    p.PointSize(DefaultPointSize);
+    p.Begin(Painter::POINTS);
+    p.Vertex(ExpandVec3(v1));
+    p.Vertex(ExpandVec3(v2));
+    p.Vertex(ExpandVec3(v3));
+    p.Vertex(ExpandVec3(v4));
+    p.End();
 }
 }  // namespace ns_viewer
